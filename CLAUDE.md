@@ -1,0 +1,34 @@
+# OpenRay
+
+Headless CMS modelled on Liferay Portal CE. API only — no UI.
+
+## Read first
+
+- `docs/vision.md` — goals and non-goals
+- `docs/scope.md` — what is in which phase
+- `docs/domain-model.md` — entities and rules
+- `docs/security.md` — authentication and permission model
+- `docs/api/conventions.md` — rules every endpoint must follow
+- `docs/api/resources.md` — endpoint catalogue and status
+- `docs/adr/` — decisions; `docs/open-questions.md` — undecided items
+
+## Rules
+
+- Spec first: update the OpenAPI spec and `docs/api/resources.md` before
+  implementing an endpoint.
+- Follow Liferay Headless API paths and payloads (ADR 0002). Document any
+  deliberate difference in `docs/api/resources.md`.
+- Never copy Liferay source code. Use public API behaviour and documentation only.
+- Every endpoint: permission check, tenant (instance) isolation, tests.
+- Don't add UI, rendering or anything listed as out of scope in `docs/scope.md`.
+
+## Stack
+
+TypeScript (strict, ESM) on Node.js LTS, pnpm, Fastify 5, Kysely + PostgreSQL,
+pg-boss, S3/MinIO, Vitest + Testcontainers. Details and code layout:
+`docs/adr/0003-typescript-stack.md`.
+
+- Route schemas come from `api/openapi/*.yaml`; never hand-write a schema
+  that duplicates the spec.
+- Modules in `src/modules/*` use each other only through exported services.
+- Every collection query applies the permission filter in SQL.
