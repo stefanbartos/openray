@@ -1,6 +1,6 @@
 # ADR 0003 — TypeScript on Node.js
 
-- Status: Accepted
+- Status: Accepted, amended by [ADR 0004](0004-multi-database-support.md)
 - Date: 2026-12-02
 
 ## Context
@@ -20,16 +20,16 @@ chose TypeScript.
 | Package manager | pnpm | Single package to start; split into workspace packages only if needed |
 | HTTP | Fastify 5 | Native JSON Schema validation and serialization map directly onto OpenAPI schemas; no decorator magic |
 | API contract | OpenAPI 3.1 YAML in `api/openapi/` | Source of truth. `openapi-typescript` generates TS types; route schemas are loaded from the spec so validation and docs cannot drift |
-| Database | PostgreSQL 17+ | JSONB for content fields, full-text search for MVP |
-| Query layer | Kysely | Type-safe SQL builder; suits dynamic OData filters, permission subqueries and JSONB. ORMs (Prisma, TypeORM) rejected for these reasons |
-| Migrations | Kysely migrator, SQL-first | |
-| Filter parser | Chevrotain (or Peggy) grammar for the OData subset | Compiles to Kysely expressions |
+| Database | ~~PostgreSQL 17+~~ | **Superseded by ADR 0004:** PostgreSQL, MySQL, SQL Server, Oracle |
+| Query layer | ~~Kysely~~ | **Superseded by ADR 0004:** MikroORM 7 with its Kysely integration |
+| Migrations | ~~Kysely migrator~~ | **Superseded by ADR 0004:** MikroORM migrations per dialect |
+| Filter parser | Chevrotain (or Peggy) grammar for the OData subset | Compiles to query-builder expressions |
 | Auth | JWT validation with `jose` against an external IdP's JWKS (Keycloak for dev) | Resolves open question 4 as "external IdP"; built-in OAuth server not planned |
 | Binary storage | S3 API via `@aws-sdk/client-s3`; MinIO for dev | |
-| Background jobs | pg-boss (PostgreSQL-backed queue) | Scheduled publish/expire, batch import/export; no Redis needed |
+| Background jobs | ~~pg-boss~~ | **Superseded by ADR 0004:** own job table, portable across databases |
 | Multipart uploads | `@fastify/multipart`, streamed to storage | |
 | Logging | pino (built into Fastify) | |
-| Tests | Vitest; Testcontainers for PostgreSQL, MinIO and Keycloak; API tests via Fastify `inject` | Plus compatibility tests against a Liferay 7.4 container |
+| Tests | Vitest; Testcontainers for the databases (ADR 0004), MinIO and Keycloak; API tests via Fastify `inject` | Plus compatibility tests against a Liferay 7.4 container |
 | Lint/format | ESLint + Prettier; dependency-cruiser to enforce module boundaries | |
 
 ### Code layout (modular monolith)
@@ -54,10 +54,9 @@ never through each other's tables.
 ## Consequences
 
 - **64-bit IDs.** Liferay uses `long` IDs serialized as JSON numbers; JS
-  numbers are exact only up to 2^53. IDs come from PostgreSQL `bigint`
-  sequences, are kept below `Number.MAX_SAFE_INTEGER`, and are handled as
-  `number` in code. A sequence outgrowing that range is not a realistic concern.
+  numbers are exact only up to 2^53. IDs are kept below
+  `Number.MAX_SAFE_INTEGER` and handled as `number` in code (allocation:
+  see ADR 0004).
 - Fastify + JSON Schema gives request validation and fast response
   serialization for free, from the same spec clients see.
-- Kysely keeps SQL explicit; developers must be comfortable with SQL.
 - Less familiar to Java/Liferay developers who might contribute; accepted.

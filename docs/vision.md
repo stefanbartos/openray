@@ -27,8 +27,10 @@ page rendering, no portlets and no themes.
    before it is implemented; the spec is the source of truth.
 3. **Multi-tenant** from day one (Liferay "virtual instances").
 4. **Fine-grained permissions** equivalent to Liferay's role/permission model.
-5. **Simple to operate.** Single deployable, PostgreSQL, object storage,
-   optional search engine. Starts in seconds.
+5. **Simple to operate.** Single deployable, object storage, optional search
+   engine.
+6. **Runs on the customer's database:** PostgreSQL, MySQL, SQL Server or
+   Oracle ([ADR 0004](adr/0004-multi-database-support.md)). Starts in seconds.
 
 ## Non-goals
 

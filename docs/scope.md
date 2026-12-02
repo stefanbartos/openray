@@ -16,6 +16,7 @@ out of scope until explicitly added.
 | Permissions | ResourcePermission, ResourceAction | See [security.md](security.md) |
 | Authentication | OAuth 2 / Basic | OAuth 2 client credentials + authorization code; Basic for dev only |
 | Localization | `*_i18n` fields, `Accept-Language` | Per-site available languages |
+| Databases | Liferay-supported databases | PostgreSQL, MySQL, SQL Server, Oracle (ADR 0004) |
 | External reference codes | `externalReferenceCode` | On every top-level entity, unique per scope |
 
 ## Phase 1 — Content (MVP)
@@ -30,7 +31,7 @@ out of scope until explicitly added.
 | Taxonomy vocabularies | `TaxonomyVocabulary` | Site or global (instance) scope |
 | Taxonomy categories | `TaxonomyCategory` | Hierarchical |
 | Keywords (tags) | `Keyword` | Free tags per site |
-| Search & filtering | `search`, `filter` (OData), `sort` | Database-backed first, search engine later |
+| Search & filtering | `search`, `filter` (OData), `sort` | Portable database search built in; OpenSearch/Elasticsearch connector optional |
 | Batch import/export | Headless Batch Engine | JSON import/export tasks (P1 late) |
 
 **MVP definition of done:** a client can authenticate, create a site, define a
@@ -44,7 +45,7 @@ Liferay-shaped delivery endpoints with permissions enforced.
 |---|---|
 | Custom objects | Liferay Objects (`/o/c/{plural}` generated APIs) |
 | Workflow | Single-approver workflow (Kaleo subset) |
-| Search engine | Elasticsearch / OpenSearch indexing, facets (`aggregationTerms`) |
+| Search facets | `aggregationTerms` (requires the search engine connector) |
 | GraphQL | `/o/graphql` over the same resources |
 | Navigation menus | `NavigationMenu` (data only) |
 | Related content, comments, ratings | `relatedContents`, `Comment`, `Rating` |
