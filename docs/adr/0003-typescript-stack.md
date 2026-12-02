@@ -21,8 +21,8 @@ chose TypeScript.
 | HTTP | Fastify 5 | Native JSON Schema validation and serialization map directly onto OpenAPI schemas; no decorator magic |
 | API contract | OpenAPI 3.1 YAML in `api/openapi/` | Source of truth. `openapi-typescript` generates TS types; route schemas are loaded from the spec so validation and docs cannot drift |
 | Database | ~~PostgreSQL 17+~~ | **Superseded by ADR 0004:** PostgreSQL, MySQL, SQL Server, Oracle |
-| Query layer | ~~Kysely~~ | **Superseded by ADR 0004:** MikroORM 7 with its Kysely integration |
-| Migrations | ~~Kysely migrator~~ | **Superseded by ADR 0004:** MikroORM migrations per dialect |
+| Query layer | Kysely | Dialects for all four databases per ADR 0004; no ORM |
+| Migrations | Kysely `Migrator` + in-house portable schema layer | See ADR 0004 |
 | Filter parser | Chevrotain (or Peggy) grammar for the OData subset | Compiles to query-builder expressions |
 | Auth | JWT validation with `jose` against an external IdP's JWKS (Keycloak for dev) | Resolves open question 4 as "external IdP"; built-in OAuth server not planned |
 | Binary storage | S3 API via `@aws-sdk/client-s3`; MinIO for dev | |

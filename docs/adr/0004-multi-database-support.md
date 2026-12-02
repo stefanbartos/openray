@@ -25,23 +25,49 @@ MariaDB is not supported for now (cheap to add later). The database is chosen
 by configuration (`OPENRAY_DB_TYPE` + connection settings); one OpenRay
 deployment uses one database.
 
-### Data access: MikroORM 7 instead of plain Kysely
+### Data access: Kysely, no ORM
 
-MikroORM 7 has first-party drivers for all four databases (including Oracle,
-since 7.0), generates **dialect-specific migrations from one entity model**
-(schema diffing), and exposes a Kysely integration for hand-written queries.
-Kysely alone has no first-party Oracle dialect (only the community package
-`kysely-oracledb`) and no cross-dialect migration generation, so we would have
-to hand-write and maintain DDL four times.
+OpenRay does not need ORM features (entity tracking, lazy loading, cascades):
+requests read rows and return JSON, or validate and write rows. It needs
+dialect-correct SQL, portable migrations and drivers.
 
-- **Entities and migrations:** MikroORM entities (defined with `defineEntity`
-  or decorators, decided at scaffolding), migrations generated per dialect into
-  `migrations/{postgresql,mysql,mssql,oracle}/` and committed.
-- **Simple CRUD:** MikroORM `EntityManager` / repositories.
-- **Dynamic queries** (OData filters, permission subqueries, paging): MikroORM
-  QueryBuilder or its Kysely integration. No raw SQL strings outside the
-  `platform/db` module; any dialect-specific SQL lives behind a function in
-  `platform/db/dialect/` with an implementation and a test per database.
+- **Queries:** Kysely everywhere (CRUD, OData filters, permission subqueries,
+  paging). Dialects: built-in `PostgresDialect`, `MysqlDialect`,
+  `MssqlDialect` (via `tedious` + `tarn`); Oracle via the community package
+  `kysely-oracledb` (see spike below).
+- **Schema and migrations:** a small in-house portable schema layer in
+  `platform/db/schema/`. Tables, columns and indexes are defined once in
+  TypeScript using only the portable types below; the layer renders
+  dialect-specific DDL (via Kysely's schema builder plus a per-dialect type
+  map). Migrations are TypeScript files using this layer, run by Kysely's
+  `Migrator`. Same approach as Liferay's portable SQL scripts.
+
+  | Portable type | PostgreSQL | MySQL | SQL Server | Oracle |
+  |---|---|---|---|---|
+  | `id` / `long` | `bigint` | `bigint` | `bigint` | `NUMBER(19)` |
+  | `int` | `integer` | `int` | `int` | `NUMBER(10)` |
+  | `boolean` | `boolean` | `tinyint(1)` | `bit` | `NUMBER(1)` |
+  | `decimal(p,s)` | `numeric` | `decimal` | `decimal` | `NUMBER(p,s)` |
+  | `string(n)`, n ≤ 1000 chars | `varchar(n)` | `varchar(n)` utf8mb4 | `nvarchar(n)` | `VARCHAR2(n CHAR)` |
+  | `text` (long) | `text` | `longtext` | `nvarchar(max)` | `CLOB` |
+  | `timestamp` (UTC, ms) | `timestamp(3)` | `datetime(3)` | `datetime2(3)` | `TIMESTAMP(3)` |
+
+- **Dialect-specific SQL** (job claiming, ID block allocation, anything the
+  query builder cannot express portably) lives behind functions in
+  `platform/db/dialect/` with one implementation and one test per database.
+  No raw SQL elsewhere.
+
+#### Spike before scaffolding (1–2 days)
+
+Run one test suite against all four databases in Testcontainers covering:
+migrations through the schema layer, CRUD, paging with `ORDER BY`, counter-based
+ID allocation, CLOB read/write, skip-locked job claiming, and `''`/`NULL`
+handling.
+
+- If `kysely-oracledb` passes → adopt as above.
+- If it fails and cannot be fixed with a small patch or wrapper → fallback:
+  MikroORM 7's first-party Oracle driver through its Kysely integration, used
+  only as a driver/dialect provider; queries stay in Kysely, no entity model.
 
 ### Portable schema rules
 
@@ -51,7 +77,7 @@ to hand-write and maintain DDL four times.
 | Names | Tables and columns ≤ 30 characters, snake_case, no reserved words (`user`, `order`, `key`, `level`, `size`, `comment`, `date`, `type`, `group`…) — e.g. `user_account`, `sort_order` | Lowest common denominator; reserved words differ per DB |
 | Empty strings | `''` is stored as `NULL`; the API never distinguishes them | Oracle treats `''` as `NULL` |
 | Booleans | Mapped by the ORM (Oracle 19c has no SQL `BOOLEAN`, stored as `NUMBER(1)`) | |
-| Strings | ≤ 4000 bytes → varchar (`NVARCHAR` on SQL Server, `utf8mb4` on MySQL); longer → CLOB/TEXT type | Oracle `VARCHAR2` limit; Unicode everywhere |
+| Strings | ≤ 1000 characters → `string(n)`; longer → `text` (see type map) | Oracle `VARCHAR2` 4000-byte limit with 4-byte UTF-8; Unicode everywhere |
 | Timestamps | Always UTC, millisecond precision, no time-zone column types | Types and time-zone behaviour differ |
 | Case-insensitive uniqueness | Separate normalized (lower-cased) column with the unique index, e.g. `email_address_norm` | Collation behaviour differs (MySQL default is case-insensitive, others are not) |
 | JSON | Stored as text/CLOB, never queried with DB JSON functions | JSON support and syntax differ; Oracle 19c has no JSON type |
@@ -99,9 +125,9 @@ dialect-specific functions in `platform/db/dialect/`.
   is slower (Oracle and SQL Server containers start in tens of seconds).
 - We give up PostgreSQL-only features (JSONB queries, native full-text,
   advisory locks, `LISTEN/NOTIFY`).
-- Depends on MikroORM's Oracle driver, which is new (2026). Mitigation: keep
-  hand-written queries on the Kysely/QueryBuilder layer and dialect functions
-  isolated so a driver problem can be worked around locally.
+- Oracle support depends on a community Kysely dialect; the spike decides
+  whether that is acceptable, with MikroORM's driver as the fallback.
+- We own the portable schema layer (small, because the type set is restricted).
 - SQL Server and Oracle images are free for development and CI
   (SQL Server Developer/Express, Oracle Database Free); production licences
   are the operator's responsibility.
