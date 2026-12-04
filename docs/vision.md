@@ -51,7 +51,11 @@ page rendering, no portlets and no themes.
 
 - [Scope and roadmap](scope.md)
 - [Domain model](domain-model.md)
+- [Content lifecycle](content-lifecycle.md)
 - [Security and permissions](security.md)
+- [Permission matrix](permission-matrix.md)
 - [API conventions](api/conventions.md)
 - [API resource catalogue](api/resources.md)
+- [Filtering, search and sorting](api/filtering.md)
+- [Liferay verification list](liferay-verification.md)
 - [Open questions](open-questions.md)

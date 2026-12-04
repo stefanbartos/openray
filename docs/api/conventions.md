@@ -67,6 +67,9 @@ Response:
 
 ### Filter grammar (MVP subset)
 
+Full definition, limits and per-resource field lists:
+[filtering.md](filtering.md).
+
 - Comparison: `eq`, `ne`, `gt`, `ge`, `lt`, `le`
 - Logical: `and`, `or`, `not`, parentheses
 - Functions: `contains(field, 'x')`, `startswith(field, 'x')`
