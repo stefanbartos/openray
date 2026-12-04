@@ -24,9 +24,15 @@ Headless CMS modelled on Liferay Portal CE. API only — no UI.
 
 ## Stack
 
-TypeScript (strict, ESM) on Node.js LTS, pnpm, Fastify 5, Kysely + PostgreSQL,
-pg-boss, S3/MinIO, Vitest + Testcontainers. Details and code layout:
-`docs/adr/0003-typescript-stack.md`.
+TypeScript (strict, ESM) on Node.js LTS, pnpm, Fastify 5, Kysely (no ORM),
+S3/MinIO, Vitest + Testcontainers. Details and code layout:
+`docs/adr/0003-typescript-stack.md` and `docs/adr/0004-multi-database-support.md`.
+
+**Must run on PostgreSQL, MySQL, SQL Server and Oracle.** Follow the portable
+schema rules in ADR 0004: no DB-specific SQL outside `platform/db/dialect/`,
+names ≤ 30 chars without reserved words, `''` = `NULL`, UTC timestamps,
+normalized columns for case-insensitive uniqueness, no JSON queries in SQL.
+Integration tests must pass on all four databases.
 
 - Route schemas come from `api/openapi/*.yaml`; never hand-write a schema
   that duplicates the spec.
