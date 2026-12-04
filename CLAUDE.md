@@ -12,6 +12,13 @@ Headless CMS modelled on Liferay Portal CE. API only — no UI.
 - `docs/api/resources.md` — endpoint catalogue and status
 - `docs/adr/` — decisions; `docs/open-questions.md` — undecided items
 
+## Current status
+
+**REST API generation is on hold.** The project is in the specification
+phase. Do not create OpenAPI files in `api/openapi/`, generate types, or
+scaffold routes, handlers or other code until this note is removed. Work on
+the documents in `docs/` only.
+
 ## Rules
 
 - Spec first: update the OpenAPI spec and `docs/api/resources.md` before
