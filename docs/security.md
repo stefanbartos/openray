@@ -87,6 +87,9 @@ post-filtering pages, so `totalCount` and pagination stay correct.
 | `Members` | Site Member gets `VIEW` |
 | `Owner` | Only owner (and admins) |
 
+Concrete resources, actions, default grants and the permission required by
+each endpoint: [permission-matrix.md](permission-matrix.md).
+
 ### Permissions API
 
 Each permissioned entity exposes

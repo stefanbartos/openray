@@ -118,14 +118,16 @@ An instance of a content structure.
 | `version`, `status` | See below |
 | `viewableBy` | `Anyone` / `Members` / `Owner` — initial permission preset on create |
 
-**Versioning & status.** Every save creates a new version (`1.0`, `1.1`, …).
-Statuses: `draft`, `pending`, `approved`, `scheduled`, `expired`, `denied`.
-- Delivery endpoints return the **latest approved, non-expired** version unless
-  the caller has update permission and requests otherwise
-  (`?flatten`, version endpoints, or a `status` filter).
+**Versioning & status** — summary; the full rules are in
+[content-lifecycle.md](content-lifecycle.md).
+- Versions `1.0`, `1.1`, …; updating a published (approved, scheduled or
+  expired) version creates a new version, updating a draft overwrites it.
+- Statuses: `draft`, `pending`, `approved`, `scheduled`, `expired`, `denied`.
+- Reads return the **latest displayable** (approved, published, non-expired)
+  version; older versions via the versions endpoint with `UPDATE` permission.
 - Publishing with `datePublished` in the future yields `scheduled`; a job
   transitions it to `approved` at that time. Same for `dateExpired` → `expired`.
-- Without a workflow (MVP) saving as published goes straight to `approved`.
+- Without a workflow (MVP) publishing goes straight to `approved`.
 
 ### Structured content folder
 `name`, `description`, `parentStructuredContentFolderId`, `viewableBy`.
