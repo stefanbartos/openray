@@ -7,6 +7,10 @@ implemented.
 
 Status legend: ☐ planned · ◐ spec written · ● implemented
 
+> **On hold:** the REST API is not generated or implemented yet. Every
+> endpoint stays ☐ planned. Writing the OpenAPI files and implementing
+> endpoints starts only when this note is removed.
+
 ## headless-admin-user (Phase 0)
 
 | Status | Method | Path | Notes |

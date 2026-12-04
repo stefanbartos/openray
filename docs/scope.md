@@ -3,6 +3,10 @@
 Liferay concepts mapped to OpenRay, grouped into phases. Anything not listed is
 out of scope until explicitly added.
 
+> **Status: specification only.** Generation and implementation of the REST
+> API is on hold. No OpenAPI files, generated types or code are produced
+> until the specs in `docs/` are agreed and this note is removed.
+
 ## Phase 0 — Foundation
 
 | Capability | Liferay equivalent | Notes |
